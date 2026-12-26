@@ -382,6 +382,27 @@ class DockerRegistryConfigAuthenticationTests {
 			.containsEntry("email", "test@example.com");
 	}
 
+	@WithResource(name = "config.json", content = """
+			{
+			  "auths": {
+			    "gcr.io": {}
+			  },
+			  "credsStore": "desktop"
+			}
+			""")
+	@Test
+	void getAuthHeaderWhenHelperFailsAndAuthHasNoCredentialsReturnsFallback(@ResourcesRoot Path directory)
+			throws Exception {
+		this.environment.put("DOCKER_CONFIG", directory.toString());
+		ImageReference imageReference = ImageReference.of("gcr.io/ubuntu:latest");
+		CredentialHelper helper = mockHelper("desktop");
+		given(helper.get("gcr.io")).willThrow(new IOException("Failed to obtain credentials for registry"));
+		String authHeader = getAuthHeader(imageReference, DockerRegistryAuthentication.EMPTY_USER);
+		assertThat(authHeader).isNotNull();
+		assertThat(decode(authHeader)).containsEntry("username", "").containsEntry("password", "");
+		assertThat(this.helperExceptions).hasSize(1);
+	}
+
 	private @Nullable String getAuthHeader(@Nullable ImageReference imageReference) {
 		return getAuthHeader(imageReference, null);
 	}
