@@ -99,7 +99,10 @@ final class DockerHost {
 	}
 
 	private static @Nullable String fromEndpoint(@Nullable String endpoint) {
-		return (StringUtils.hasLength(endpoint)) ? fromUri(URI.create(endpoint)) : null;
+		if (!StringUtils.hasLength(endpoint)) {
+			return null;
+		}
+		return fromUri(URI.create(endpoint.contains("://") ? endpoint : "tcp://" + endpoint));
 	}
 
 	private static @Nullable String fromUri(URI uri) {

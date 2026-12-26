@@ -107,6 +107,13 @@ class DockerHostTests {
 	}
 
 	@Test
+	void getWhenHasDockerHostEnvWithoutScheme() {
+		Map<String, String> systemEnv = Map.of("DOCKER_HOST", "192.168.1.1:2375");
+		DockerHost host = DockerHost.get(null, systemEnv::get, NO_CONTEXT);
+		assertThat(host).hasToString("192.168.1.1");
+	}
+
+	@Test
 	void getWhenHasMacContext() {
 		List<DockerCliContextResponse> context = List.of(new DockerCliContextResponse("test", true, MAC_HOST));
 		DockerHost host = DockerHost.get(null, NO_SYSTEM_ENV, () -> context);
