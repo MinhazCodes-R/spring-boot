@@ -240,7 +240,8 @@ class ExtractCommand extends Command {
 			return;
 		}
 		String librariesDirectory = getLibrariesDirectory(options);
-		Manifest manifest = jarStructure.createLauncherManifest((library) -> librariesDirectory + library);
+		Manifest manifest = jarStructure
+			.createLauncherManifest((library) -> encodeClassPathEntry(librariesDirectory + library));
 		this.directories.create(file.getParentFile());
 		try (JarOutputStream output = new JarOutputStream(new FileOutputStream(file))) {
 			ManifestWriter manifestWriter = (sourceJarFile) -> {
@@ -271,6 +272,11 @@ class ExtractCommand extends Command {
 			}));
 		}
 		copyTimestamps(this.context.getArchiveFile(), file);
+	}
+
+	private static String encodeClassPathEntry(String path) {
+		// Class-Path entries are relative URLs
+		return path.replace("%", "%25").replace(" ", "%20").replace("#", "%23");
 	}
 
 	private void copyTimestamps(File source, File destination) throws IOException {

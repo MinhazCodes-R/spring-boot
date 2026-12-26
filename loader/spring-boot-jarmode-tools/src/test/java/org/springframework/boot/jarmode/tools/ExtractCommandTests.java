@@ -130,6 +130,16 @@ class ExtractCommandTests extends AbstractJarModeTests {
 		}
 
 		@Test
+		void classPathIsEncodedWhenLibrariesDirectoryHasReservedCharacters() throws IOException {
+			run(ExtractCommandTests.this.archive, "--libraries", "my libs #1 100%");
+			assertThat(file("test/my libs #1 100%/dependency-1.jar")).exists();
+			Map<String, String> attributes = getJarManifestAttributes(file("test/test.jar"));
+			assertThat(attributes).containsEntry("Class-Path",
+					"my%20libs%20%231%20100%25/dependency-1.jar my%20libs%20%231%20100%25/dependency-2.jar "
+							+ "my%20libs%20%231%20100%25/dependency-3-SNAPSHOT.jar");
+		}
+
+		@Test
 		void applicationContainsManifestEntries() throws IOException {
 			run(ExtractCommandTests.this.archive);
 			File application = file("test/test.jar");
